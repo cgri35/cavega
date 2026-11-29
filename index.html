@@ -35,66 +35,78 @@ nav button.on{color:#c9a24b;border-top-color:#c9a24b}
 .row.me{outline:2px solid #c9a24b}
 .gold{background:#2e2410;border-color:#6b5320}
 
-/* ===== okey masasi ===== */
-.hud{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#9fb0c4;letter-spacing:.2px}
-.tmr{display:flex;align-items:center;gap:8px;font-size:12px}
+/* ===== okey masasi (tam ekran, cihaza gore olceklenir) ===== */
+.okey{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;background:radial-gradient(ellipse at 50% 0,#17232f 0,#080c11 70%);padding:max(8px,env(safe-area-inset-top)) 8px max(8px,env(safe-area-inset-bottom));color:#e8ecf2;overflow-y:auto}
+.okey .in{display:flex;flex-direction:column;gap:6px;flex:1;min-height:0;width:100%;max-width:1240px;margin:0 auto}
+.hud{display:flex;align-items:center;gap:10px;flex:0 0 auto;font-size:12px;color:#9fb0c4}
+.hud .hl{display:flex;flex-direction:column;gap:1px;min-width:0}.hud .hl b{font:700 15px 'Playfair Display',Georgia,serif;color:#e0bf70}
+.hud .score{flex:1;justify-content:center}
+.sm2{min-height:34px!important;padding:0 12px!important;font-size:12px!important}
+.tmr{display:flex;align-items:center;gap:8px;font-size:12px;flex:0 0 auto}
 .tmr #tmr2{flex:1;height:5px;background:#1b222d;border-radius:4px;overflow:hidden}
 .tmr #tmr2 div{height:100%;background:#c9a24b;width:100%}
-.felt{position:relative;border-radius:18px;padding:10px;border:6px solid #4a2f17;background:radial-gradient(ellipse at 50% 35%,#27794f 0,#185a38 55%,#0f4029 100%);box-shadow:inset 0 0 36px #000a,0 8px 20px #000a,0 0 0 1px #2a1a0b;color:#e8f3ea}
+.tbl{flex:1;min-height:270px;display:grid;grid-template-columns:1fr 1fr 1fr;grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"left top right" "mid mid mid" "bot bot bot";gap:6px;padding:8px;border-radius:24px;border:8px solid #4a2f17;background:radial-gradient(ellipse at 50% 40%,#2a8054 0,#1a6040 50%,#0f4029 100%);box-shadow:inset 0 0 50px #000b,0 10px 26px #000b,0 0 0 1px #2a1a0b,inset 0 0 0 2px #ffffff10;color:#e8f3ea}
+.felt{border-radius:18px;border:6px solid #4a2f17;background:radial-gradient(ellipse at 50% 35%,#27794f 0,#185a38 55%,#0f4029 100%);box-shadow:inset 0 0 36px #000a;color:#e8f3ea}
 .sm{font-size:11px;color:#b9d3c2}
-.seats{display:flex;gap:6px}
-.seat{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 4px;border-radius:10px;background:#0b2d1c99;border:1px solid #ffffff1a}
-.seat.turn{border-color:#e0bf70;box-shadow:0 0 0 2px #e0bf7077,0 0 14px #e0bf7055}
+.seat{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:6px 6px;border-radius:12px;background:#0b2d1c99;border:1px solid #ffffff1a;min-width:0}
+.seat.turn{border-color:#e0bf70;box-shadow:0 0 0 2px #e0bf7077,0 0 16px #e0bf7055}
 .seat .nm{font-size:12px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.backs{display:flex;height:22px;align-items:flex-end;margin:2px 0}
-.backs i{display:block;width:5px;height:18px;margin-right:-1px;border-radius:2px;background:linear-gradient(180deg,#f2ecd8,#cfc4a0);box-shadow:0 1px 0 #8a8160,1px 0 0 #00000030}
-.cross{display:grid;grid-template-columns:1fr 1fr 1fr;grid-template-areas:". t ." "l c r" ". b .";gap:4px;align-items:center;justify-items:center;margin:10px 0 6px}
-.cT{grid-area:t}.cL{grid-area:l}.cC{grid-area:c}.cR{grid-area:r}.cB{grid-area:b}
-.pile{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 8px;border-radius:10px;border:1px dashed #ffffff30;min-width:70px}
+.seat .backs{height:18px}.seat .backs i{height:14px}.botrow{display:flex;align-items:center;justify-content:space-around;gap:10px;padding:4px 6px;border-radius:12px;background:#0b2d1c99;border:1px solid #ffffff1a}.botrow.turn{border-color:#e0bf70}
+.gos{flex-direction:column}
+.backs{display:flex;height:22px;align-items:flex-end;margin:2px 0;max-width:100%;overflow:hidden}
+.backs i{display:block;width:5px;height:18px;margin-right:-1px;border-radius:2px;background:linear-gradient(180deg,#f2ecd8,#cfc4a0);box-shadow:0 1px 0 #8a8160,1px 0 0 #00000030;flex:0 0 auto}
+.pile{display:flex;flex-direction:column;align-items:center;gap:3px;padding:5px 8px;border-radius:10px;border:1px dashed #ffffff30;min-width:0}
 .pile.take{border:2px solid #e0bf70;background:#e0bf7022;cursor:pointer;animation:pulse 1.2s infinite}
-.pile.drop{border:2px dashed #e0bf70}
-.pile.over,#disc101.over{background:#e0bf7044}
+.pile.drop{border:2px dashed #e0bf70;background:#e0bf7014}
+.pile.over,#disc101.over{background:#e0bf7055}
 @keyframes pulse{50%{box-shadow:0 0 14px #e0bf7088}}
+.mid{display:flex;flex-direction:column;gap:8px;min-height:0;min-width:0}
+.midtop{display:flex;align-items:center;justify-content:center;gap:22px;flex:0 0 auto}
+.gos{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center}
 .deck{display:flex;flex-direction:column;align-items:center;gap:4px;padding:4px 8px}
 .deck.take{cursor:pointer}.deck.take .stack{animation:pulse 1.2s infinite;border-radius:6px}
-.stack{position:relative;width:34px;height:48px}
-.stack i{position:absolute;inset:0;border-radius:4px;background:linear-gradient(160deg,#f6f0dd,#d3c8a4);box-shadow:0 1px 0 #8a8160,0 2px 4px #0008}
-.stack i:nth-child(1){transform:translate(-3px,3px)}.stack i:nth-child(2){transform:translate(-1.5px,1.5px)}
-.stack b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:15px;color:#4a3f20}
-.melds2{display:flex;flex-direction:column;gap:5px;max-height:150px;overflow-y:auto;padding:4px 2px}
-.meld{display:flex;align-items:center;gap:8px;background:#0b2d1c88;border:1px solid #ffffff18;border-radius:8px;padding:4px 6px}
+.stack{position:relative;width:calc(var(--mw)*1.6);height:calc(var(--mw)*2.3)}
+.stack i{position:absolute;inset:0;border-radius:5px;background:linear-gradient(160deg,#f6f0dd,#d3c8a4);box-shadow:0 1px 0 #8a8160,0 2px 4px #0008}
+.stack i:nth-child(1){transform:translate(-4px,4px)}.stack i:nth-child(2){transform:translate(-2px,2px)}
+.stack b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:calc(var(--mw)*.7);color:#4a3f20}
+.melds2{flex:1;min-height:0;display:flex;flex-direction:column;gap:5px;overflow:hidden;padding:6px;border-radius:12px;background:#06201366;box-shadow:inset 0 2px 8px #0008}
+.band{display:flex;align-items:flex-start;gap:6px;padding:3px 4px;border-radius:8px;background:#0b2d1c66}
+.band.me{background:#e0bf7014}
+.band .own{font-size:10px;color:#b9d3c2;min-width:40px;padding-top:2px}
+.band .mw{display:flex;flex-wrap:wrap;gap:4px 8px;flex:1;min-width:0}
+.meld{display:flex;gap:1px;padding:2px;border-radius:4px;background:#0b2d1c88;border:1px solid #ffffff18}
+.meld .tile.mini{width:var(--mm,var(--mw));height:calc(var(--mm,var(--mw))*1.42);font-size:calc(var(--mm,var(--mw))*.62)}
 .meld.tryable{border-color:#e0bf70;cursor:pointer;box-shadow:0 0 0 1px #e0bf7066}
-.meld .own{font-size:10px;color:#b9d3c2;min-width:44px}
-.meld .tl{display:flex;gap:2px;flex-wrap:wrap}
-.tile{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;flex:0 0 auto;border-radius:4px;background:linear-gradient(165deg,#fffef9 0,#f1e9d2 60%,#e3d9bd 100%);box-shadow:0 2px 0 #b3a781,0 3px 5px #0006,inset 0 0 0 1px #fff8;font-family:Inter,system-ui,sans-serif;font-weight:800;line-height:1;user-select:none;-webkit-user-select:none;cursor:pointer;touch-action:none}
+.tile{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;flex:0 0 auto;border-radius:5px;background:linear-gradient(165deg,#fffef9 0,#f1e9d2 60%,#e3d9bd 100%);box-shadow:0 2px 0 #b3a781,0 3px 5px #0006,inset 0 0 0 1px #fff8;font-family:Inter,system-ui,sans-serif;font-weight:800;line-height:1;user-select:none;-webkit-user-select:none;cursor:pointer;touch-action:none}
 .tile .n{display:block}
 .tile .ring{display:block;width:26%;aspect-ratio:1;border:2px solid currentColor;border-radius:50%;margin-top:7%;opacity:.8;font-style:normal}
-.tile.mini{width:22px;height:31px;font-size:14px;cursor:default;touch-action:auto}
-.tile.mini .ring{border-width:1.5px;width:5px;height:5px}
+.tile.mini{width:var(--mw);height:calc(var(--mw)*1.42);font-size:calc(var(--mw)*.62);cursor:default;touch-action:auto}
+.tile.mini .ring{border-width:1.5px;width:calc(var(--mw)*.22);height:calc(var(--mw)*.22)}
 .tile.empty{background:#0b2d1c66;box-shadow:inset 0 0 0 1px #ffffff22}
 .wood .tile{width:100%;height:100%;font-size:calc(var(--tw)*.6)}
 .wood .tile .ring{width:calc(var(--tw)*.2);height:calc(var(--tw)*.2);border-width:max(1.5px,calc(var(--tw)*.06))}
-.tile.sel{transform:translateY(-9px);box-shadow:0 2px 0 #b3a781,0 8px 10px #000a,0 0 0 2px #e0bf70}
-.tile.joker::before{content:'';position:absolute;left:3px;right:3px;top:3px;height:3px;border-radius:2px;background:#3fbf7f}
+.tile.sel{transform:translateY(calc(var(--tw)*-.3));box-shadow:0 2px 0 #b3a781,0 8px 10px #000a,0 0 0 2px #e0bf70}
+.tile.joker::before{content:'';position:absolute;left:12%;right:12%;top:8%;height:3px;border-radius:2px;background:#3fbf7f}
+.tile.grp-ok::after,.tile.grp-bad::after{content:'';position:absolute;left:0;right:0;bottom:-5px;height:3px;border-radius:2px}
+.tile.grp-ok::after{background:#4fd18c}.tile.grp-bad::after{background:#e0605a}
 .tile .isl{position:absolute;right:2px;bottom:2px;width:7px;height:7px;border-radius:50%;background:#e8751a}
 .tile.ghost{opacity:.95}
-.wood{padding:8px 8px 10px;border-radius:12px;background:linear-gradient(180deg,#a8743b 0,#7a4e25 18%,#6a4220 60%,#573619 100%);box-shadow:0 8px 16px #000a,inset 0 2px 0 #d0a066,inset 0 -3px 0 #3b2410}
+.wood{flex:0 0 auto;padding:10px 10px 12px;border-radius:14px;background:linear-gradient(180deg,#a8743b 0,#7a4e25 18%,#6a4220 60%,#573619 100%);box-shadow:0 8px 16px #000a,inset 0 2px 0 #d0a066,inset 0 -3px 0 #3b2410}
 .wood.mine{box-shadow:0 8px 16px #000a,inset 0 2px 0 #d0a066,inset 0 -3px 0 #3b2410,0 0 0 2px #e0bf70aa}
-.shelf{display:grid;grid-template-columns:repeat(12,1fr);gap:2px;padding:12px 4px 7px;margin-bottom:6px;background:linear-gradient(180deg,#2e1b0c,#43290f);border-radius:6px;box-shadow:inset 0 5px 8px #000c,0 1px 0 #c9945a}
+.shelf{display:grid;grid-template-columns:repeat(13,var(--tw));justify-content:center;gap:2px;padding:14px 6px 9px;margin-bottom:8px;background:linear-gradient(180deg,#2e1b0c,#43290f);border-radius:7px;box-shadow:inset 0 6px 9px #000c,0 1px 0 #c9945a}
 .shelf:last-child{margin-bottom:0}
-.slot{aspect-ratio:27/40;border-radius:3px;background:#00000026;position:relative}
+.slot{width:var(--tw);height:calc(var(--tw)*1.48);border-radius:3px;background:#00000026;position:relative}
 .slot.over{background:#e0bf7055;outline:2px dashed #e0bf70}
-.hintline{font-size:12.5px;color:#aebccd;min-height:16px;text-align:center}
-.live{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px}
-.chip{padding:2px 9px;border-radius:6px;font-weight:700;font-size:12px}
-.chip.ok{background:#1d4d35;color:#9be7bb}.chip.bad{background:#552626;color:#ffb0b0}
-.bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-.act{min-height:44px;padding:0 14px;border-radius:8px;border:1px solid #2a3341;background:#161d28;color:#e8ecf2;font:600 14px Inter,system-ui,sans-serif;cursor:pointer}
+.hintline{font-size:12.5px;color:#aebccd;min-height:16px;text-align:center;flex:0 0 auto}
+.live{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px;flex:0 0 auto}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:center;flex:0 0 auto}
+.act{min-height:44px;padding:0 18px;border-radius:9px;border:1px solid #2a3341;background:#161d28;color:#e8ecf2;font:600 14px Inter,system-ui,sans-serif;cursor:pointer}
 .act.pri{background:linear-gradient(180deg,#d6b25c,#b88d34);color:#1d1503;border-color:#e0bf70}
 .act:disabled{opacity:.4;cursor:default}
-.score{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;font-size:11.5px;color:#8f9bb0}
+.score{display:flex;gap:10px;flex-wrap:wrap;font-size:11.5px;color:#8f9bb0}
 .score .me{color:#e0bf70}
-.tbl{width:100%;border-collapse:collapse;font-size:14px}.tbl th{font-size:11px;color:#b9d3c2;text-align:left;font-weight:600;padding:4px 0}.tbl td{padding:7px 0;border-top:1px solid #ffffff22}.tbl tr.me{color:#f3e7c4}
+.tbl2{width:100%;border-collapse:collapse;font-size:14px}.tbl2 th{font-size:11px;color:#b9d3c2;text-align:left;font-weight:600;padding:4px 0}.tbl2 td{padding:7px 0;border-top:1px solid #ffffff22}.tbl2 tr.me{color:#f3e7c4}
+@media (min-width:900px){.tbl{grid-template-columns:minmax(120px,.7fr) minmax(0,3fr) minmax(120px,.7fr);grid-template-areas:"left top right" "left mid right" "bot bot bot"}.s-top{flex-direction:row;flex-wrap:wrap;gap:4px 14px;padding:4px 10px}.s-top .backs{order:2}.botrow{padding:2px 6px}.botrow .gos{flex-direction:row}.hud .hl b{font-size:18px}.seat .nm{font-size:14px}.sm{font-size:12px}.tbl{gap:12px;padding:18px}}
 .err{color:#ff9b9b;font-weight:800;font-size:14px;margin:0}
 .m3sel{filter:brightness(1.5);z-index:2}.m3hint{animation:m3h .7s infinite alternate}@keyframes m3h{to{filter:brightness(1.7)}}
 .tag{font-size:12px;font-weight:800;padding:4px 10px;border-radius:99px;white-space:nowrap;color:#8f9bb0;border:1px solid #8f9bb0}
@@ -275,6 +287,7 @@ function renderMain() {
     h('div', { class: 'scroll' }, view),
     h('nav', {}, tabs.map(([k, l]) => h('button', { type: 'button', class: S.tab === k ? 'on' : '', onclick: () => go(k) }, l)))
   );
+  if (typeof fitMelds === 'function') fitMelds();
 }
 
 function viewAna() {
@@ -1092,10 +1105,10 @@ const O1 = (() => {
 /* ---------- 101 Okey arayuzu ---------- */
 const TCOL = ['#c8201e', '#1b1b1b', '#1b5fb0', '#d08a00'];
 const CNAME = ['Kırmızı', 'Siyah', 'Mavi', 'Sarı'];
-const NSLOT = 24, PERROW = 12;
+const PERROW = 13, NSLOT = PERROW * 2;
 function g101() {
   const st = S.room.row.st, me = S.mySeat;
-  if (!S.o1 || S.o1.hk !== st.hand + ':' + st.ind + ':' + S.room.id) S.o1 = { hk: st.hand + ':' + st.ind + ':' + S.room.id, sel: [], slots: new Array(NSLOT).fill(null), decl: '' };
+  if (!S.o1 || S.o1.hk !== st.hand + ':' + st.ind + ':' + S.room.id) S.o1 = { hk: st.hand + ':' + st.ind + ':' + S.room.id, sel: [], slots: new Array(NSLOT).fill(null), decl: '', quit: false };
   const hand = st.rack[me] || [], G = S.o1;
   G.sel = G.sel.filter((i) => hand.includes(i));
   G.slots = G.slots.map((i) => (i != null && hand.includes(i) ? i : null));
@@ -1115,7 +1128,7 @@ function tileEl(id, o) {
   const ok = S.room.row.st.ok, t = O1.tl(id), r = O1.rep(id, ok), joker = O1.jk(id, ok);
   const label = t.fake ? '★' : t.n;
   const nm = t.fake ? 'Sahte okey' : CNAME[t.c] + ' ' + t.n + (joker ? ', okey' : '');
-  return h('div', { class: 'tile' + (o.sel ? ' sel' : '') + (o.mini ? ' mini' : '') + (joker ? ' joker' : ''), 'data-id': String(id), role: 'button', tabindex: o.mini ? null : '0',
+  return h('div', { class: 'tile' + (o.sel ? ' sel' : '') + (o.mini ? ' mini' : '') + (joker ? ' joker' : '') + (o.grp ? ' grp-' + o.grp : ''), 'data-id': String(id), role: 'button',
     style: 'color:' + (t.fake ? '#2d6b4a' : TCOL[r.c]), 'aria-label': nm, onclick: o.onclick || null },
     h('span', { class: 'n' }, label), h('i', { class: 'ring' }),
     o.isler ? h('i', { class: 'isl', title: 'İşler taş' }) : null);
@@ -1132,21 +1145,20 @@ async function send101(mut, after) {
   await refreshRoom(true);
   return true;
 }
-function sortRack(by) {
-  const G = S.o1, ok = S.room.row.st.ok;
-  const ids = G.slots.filter((x) => x != null);
-  const key = (i) => { const jk = O1.jk(i, ok), r = O1.rep(i, ok); return jk ? [9, 99] : by === 'renk' ? [r.c, r.n] : [r.n, r.c]; };
-  ids.sort((a, b) => { const x = key(a), y = key(b); return x[0] - y[0] || x[1] - y[1]; });
-  G.slots = new Array(NSLOT).fill(null);
-  if (by === 'renk') {
-    // renk gruplarini bosluklarla ayir
-    let p = 0, prev = null;
-    for (const i of ids) { const c = O1.jk(i, ok) ? 9 : O1.rep(i, ok).c; if (prev != null && c !== prev && p % PERROW !== 0 && p < NSLOT - 1) p++; if (p >= NSLOT) break; G.slots[p++] = i; prev = c; }
-    if (G.slots.filter((x) => x != null).length < ids.length) { G.slots = new Array(NSLOT).fill(null); ids.forEach((i, k) => { G.slots[k] = i; }); }
-  } else ids.forEach((i, k) => { G.slots[k] = i; });
-  renderMain();
+
+/* ---- istakada yan yana duran taslar bir per sayilir ---- */
+function runsOf(G) {
+  const out = [];
+  for (let r = 0; r < 2; r++) {
+    let cur = [];
+    for (let c = 0; c < PERROW; c++) {
+      const id = G.slots[r * PERROW + c];
+      if (id != null) cur.push(id); else { if (cur.length) out.push(cur); cur = []; }
+    }
+    if (cur.length) out.push(cur);
+  }
+  return out;
 }
-/* istakada secili tasi bitisik olanlar bir per sayilir (ayni sira, yan yana) */
 function selGroups(G) {
   const out = [];
   for (let r = 0; r < 2; r++) {
@@ -1159,6 +1171,61 @@ function selGroups(G) {
   }
   return out;
 }
+function evalRun(ids, ok) {
+  if (ids.length >= 3) { const g = O1.group(ids, ok); return g ? { kind: 'seri', value: g.value } : null; }
+  if (ids.length === 2) return O1.pair(ids, ok) ? { kind: 'cift', value: 0 } : null;
+  return null;
+}
+/* gruplari bosluklarla istakaya yerlestirir */
+function layoutSlots(G, groups, rest) {
+  const attempt = (gapRest) => {
+    const slots = new Array(NSLOT).fill(null); let p = 0;
+    for (const g of groups) {
+      if (p % PERROW + g.length > PERROW) p = (Math.floor(p / PERROW) + 1) * PERROW;
+      if (p + g.length > NSLOT) return null;
+      g.forEach((id) => { slots[p++] = id; });
+      p++;
+    }
+    if (gapRest && rest.length && p % PERROW !== 0 && p < NSLOT) { /* bir bosluk zaten var */ }
+    for (const id of rest) { if (p >= NSLOT) return null; if (slots[p] != null) return null; slots[p++] = id; }
+    return slots;
+  };
+  let s = attempt(true);
+  if (!s) { const flat = [...groups.flat(), ...rest]; s = new Array(NSLOT).fill(null); flat.forEach((id, k) => { s[k] = id; }); }
+  G.slots = s; G.sel = [];
+}
+function autoArrange(kind) {
+  const G = S.o1, st = S.room.row.st, ok = st.ok, ids = G.slots.filter((x) => x != null);
+  if (kind === 'seri') {
+    const r = solve(ids.map(O1.tl), ok, false);
+    const groups = r.melds.map((m) => m.map((t) => t.id));
+    groups.sort((a, b) => (O1.group(b, ok) ? O1.group(b, ok).value : 0) - (O1.group(a, ok) ? O1.group(a, ok).value : 0));
+    const key = (i) => { const q = O1.rep(i, ok); return q.n * 10 + q.c; };
+    const rest = r.rest.map((t) => t.id).sort((a, b) => key(a) - key(b));
+    layoutSlots(G, groups, rest);
+  } else {
+    const map = new Map(), jokers = [];
+    ids.forEach((i) => { if (O1.jk(i, ok)) { jokers.push(i); return; } const q = O1.rep(i, ok), k = q.c * 20 + q.n; if (!map.has(k)) map.set(k, []); map.get(k).push(i); });
+    const pairs = [], singles = [];
+    for (const [k, arr] of map) { while (arr.length >= 2) pairs.push([arr.shift(), arr.shift()]); if (arr.length) singles.push(arr[0]); }
+    singles.sort((a, b) => O1.rep(b, ok).n - O1.rep(a, ok).n);
+    while (jokers.length && singles.length) pairs.push([singles.shift(), jokers.shift()]);
+    while (jokers.length >= 2) pairs.push([jokers.shift(), jokers.shift()]);
+    const rest = [...singles, ...jokers];
+    pairs.sort((a, b) => O1.rep(b[0], ok).n - O1.rep(a[0], ok).n);
+    layoutSlots(G, pairs, rest);
+  }
+  renderMain();
+}
+function okeySizes() {
+  const vw = window.innerWidth, vh = window.innerHeight, W = Math.min(vw, 1240) - 16;
+  const inner = W - 16 - 14;
+  let tw = Math.floor((inner - (PERROW - 1) * 2) / PERROW);
+  const shelfH = (vh * (vw >= 900 ? 0.30 : 0.34) - 46) / 2; tw = Math.min(tw, Math.floor((shelfH - 18) / 1.48));
+  tw = Math.max(22, Math.min(vw >= 900 ? 56 : 64, tw));
+  const mw = Math.max(20, Math.min(36, Math.round(Math.min(Math.min(vw, 1240) / 22, vh / 20))));
+  return { tw, mw };
+}
 let dragSt = null;
 function rackDown(e) {
   const t = e.target.closest('.tile[data-id]'); if (!t || !t.closest('.shelf')) return;
@@ -1170,7 +1237,7 @@ function rackDown(e) {
     if (!dragSt.ghost && Math.hypot(dx, dy) > 7) {
       S.dragging = true;
       const g = t.cloneNode(true); const w = t.offsetWidth, hh = t.offsetHeight;
-      g.classList.add('ghost'); g.style.cssText += ';position:fixed;z-index:80;pointer-events:none;width:' + w * 1.15 + 'px;height:' + hh * 1.15 + 'px;transform:translate(-50%,-60%) rotate(-4deg)';
+      g.classList.add('ghost'); g.style.cssText += ';position:fixed;z-index:90;pointer-events:none;width:' + w * 1.15 + 'px;height:' + hh * 1.15 + 'px;transform:translate(-50%,-60%) rotate(-4deg)';
       document.body.append(g); dragSt.ghost = g; t.style.opacity = '.25';
     }
     if (dragSt.ghost) {
@@ -1179,7 +1246,7 @@ function rackDown(e) {
       if (dragSt.over !== tgt) { if (dragSt.over) dragSt.over.classList.remove('over'); dragSt.over = tgt; if (tgt) tgt.classList.add('over'); }
     }
   };
-  const up = (ev) => {
+  const up = () => {
     document.removeEventListener('pointermove', mv); document.removeEventListener('pointerup', up); document.removeEventListener('pointercancel', up);
     const d = dragSt; dragSt = null; if (!d) return;
     const G = S.o1;
@@ -1198,109 +1265,117 @@ function rackDown(e) {
   };
   document.addEventListener('pointermove', mv); document.addEventListener('pointerup', up); document.addEventListener('pointercancel', up);
 }
-function backs(n, cls) { const k = Math.min(n, 22); return h('div', { class: 'backs ' + (cls || '') }, Array.from({ length: k }, () => h('i', {}))); }
+let rsT = null;
+window.addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(() => { if (S.room && S.room.row && S.room.row.st && S.room.row.st.rack && !S.dragging) renderMain(); }, 160); });
+function backs(n) { const k = Math.min(n, 22); return h('div', { class: 'backs' }, Array.from({ length: k }, () => h('i', {}))); }
 function viewOkey101() {
   const R = S.room, row = R.row, st = row.st, cfg = st.cfg, ok = st.ok;
   const me = (S.mySeat = st.seats.findIndex((s) => s.uid === S.user.id));
   if (me < 0) return h('p', { class: 'm' }, 'Bu oyunda koltuğun yok.');
-  const G = g101(), kolay = cfg.mode === 'kolay';
+  const G = g101(), kolay = cfg.mode === 'kolay', sz = okeySizes();
   const myTurn = st.phase === 'play' && st.cur.seat === me;
   const step = st.cur.step, opened = st.opened[me];
   const tableHas = st.table.length > 0;
   const teamOf = (q) => (cfg.team ? (q % 2 === me % 2 ? 'eş' : 'rakip') : '');
-
-  /* ust bilgi */
-  const info = h('div', { class: 'hud' },
-    h('span', {}, 'El ' + st.hand + '/' + cfg.hands + ' · ' + (kolay ? 'Kolay' : 'Zor') + (cfg.team ? ' · Eşli' : '') + (cfg.kat ? ' · Katlamalı' : '')),
-    h('span', { style: 'display:flex;align-items:center;gap:6px' }, h('span', {}, 'Gösterge'), tileEl(st.ind, { mini: true }), h('span', {}, 'Okey'),
-      h('div', { class: 'tile mini' }, h('span', { class: 'n', style: 'color:' + TCOL[ok.c] }, ok.n), h('i', { class: 'ring', style: 'color:' + TCOL[ok.c] }))));
-  const timer = st.phase === 'play' ? h('div', { class: 'tmr' }, h('div', { id: 'tmr2' }, h('div', {})),
-    h('b', {}, myTurn ? 'Sıra sende' : st.seats[st.cur.seat].name)) : null;
-
-  /* rakipler */
-  const oppEls = [3, 2, 1].map((k) => (me + k) % 4).map((q) => {
-    const sd = st.seats[q], o = st.opened[q], turn = st.phase === 'play' && st.cur.seat === q;
-    return h('div', { class: 'seat' + (turn ? ' turn' : '') },
-      h('b', { class: 'nm' }, sd.name + (sd.bot ? ' · bot' : '')),
-      backs(st.rack[q].length),
-      h('span', { class: 'sm' }, st.rack[q].length + ' taş' + (teamOf(q) ? ' · ' + teamOf(q) : '')),
-      h('span', { class: 'sm', style: 'color:' + (o ? '#8fe0b0' : '#9fb2a6') }, o ? (o.kind === 'seri' ? 'açtı ' + o.total : 'açtı ' + o.count + ' çift') : 'açmadı'));
-  });
-
-  /* ortadaki deste ve atiklar */
-  const left = (me + 3) % 4, ld = st.disc[left], top = ld.length ? ld[ld.length - 1] : null;
+  const left = (me + 3) % 4, top = (me + 2) % 4, right = (me + 1) % 4;
   const canDraw = myTurn && step === 'draw';
-  const canTakeLeft = canDraw && top != null && !st.noTake.includes(top);
+
+  const quitBtn = h('button', { type: 'button', class: 'act sm2', onclick: () => { if (!G.quit) { G.quit = true; renderMain(); setTimeout(() => { if (S.o1) { S.o1.quit = false; renderMain(); } }, 3500); } else leaveRoom(); } }, G.quit ? 'Emin misin? Çık' : 'Çık');
+  const hud = h('div', { class: 'hud' },
+    h('div', { class: 'hl' }, h('b', {}, '101 Okey'), h('span', {}, 'El ' + st.hand + '/' + cfg.hands + ' · ' + (kolay ? 'Kolay' : 'Zor') + (cfg.team ? ' · Eşli' : '') + (cfg.kat ? ' · Katlamalı' : ''))),
+    h('div', { class: 'score' }, [0, 1, 2, 3].map((q) => h('span', { class: q === me ? 'me' : '' }, st.seats[q].name.slice(0, 8) + ' ', h('b', {}, st.totals[q])))),
+    quitBtn);
+  const timer = st.phase === 'play' ? h('div', { class: 'tmr' }, h('div', { id: 'tmr2' }, h('div', {})), h('b', {}, myTurn ? 'Sıra sende' : st.seats[st.cur.seat].name + ' oynuyor')) : null;
+
+  /* koltuklar */
   const pile = (q, takeable) => {
     const d = st.disc[q], t = d.length ? d[d.length - 1] : null;
     return h('div', { class: 'pile' + (takeable ? ' take' : ''), onclick: takeable ? () => send101((s) => O1.drawDisc(s, me)) : null, role: takeable ? 'button' : null, 'aria-label': takeable ? 'Soldaki atığı al' : null },
-      t != null ? tileEl(t, { mini: true }) : h('div', { class: 'tile mini empty' }),
-      h('span', { class: 'sm' }, st.seats[q].name.slice(0, 7) + (d.length ? ' · ' + d.length : '')));
+      t != null ? tileEl(t, { mini: true }) : h('div', { class: 'tile mini empty' }), h('span', { class: 'sm' }, d.length ? d.length + ' atık' : 'atık yok'));
   };
-  const deck = h('div', { class: 'deck' + (canDraw ? ' take' : ''), onclick: canDraw ? () => send101((s) => O1.drawPile(s, me)) : null, role: 'button', 'aria-label': 'Desteden çek' },
-    h('div', { class: 'stack' }, h('i', {}), h('i', {}), h('i', {}), h('b', {}, st.pile.length)),
-    h('span', { class: 'sm' }, canDraw ? 'Çekmek için dokun' : 'Deste'));
-  const mineP = h('div', { id: 'disc101', class: 'pile mine' + (myTurn && step === 'play' ? ' drop' : '') },
-    (() => { const d = st.disc[me], t = d.length ? d[d.length - 1] : null; return t != null ? tileEl(t, { mini: true }) : h('div', { class: 'tile mini empty' }); })(),
-    h('span', { class: 'sm' }, myTurn && step === 'play' ? 'Taşı buraya bırak' : 'Atıklarım'));
-  const centre = h('div', { class: 'cross' },
-    h('div', { class: 'cT' }, pile((me + 2) % 4, false)), h('div', { class: 'cL' }, pile(left, canTakeLeft)), h('div', { class: 'cC' }, deck), h('div', { class: 'cR' }, pile((me + 1) % 4, false)), h('div', { class: 'cB' }, mineP));
+  const seat = (q, area, takeable) => {
+    const sd = st.seats[q], o = st.opened[q], turn = st.phase === 'play' && st.cur.seat === q;
+    return h('div', { class: 'seat s-' + area + (turn ? ' turn' : ''), style: 'grid-area:' + area },
+      h('b', { class: 'nm' }, sd.name + (sd.bot ? ' · bot' : '')),
+      backs(st.rack[q].length),
+      h('span', { class: 'sm' }, st.rack[q].length + ' taş' + (teamOf(q) ? ' · ' + teamOf(q) : '')),
+      h('span', { class: 'sm', style: 'color:' + (o ? '#8fe0b0' : '#9fb2a6') }, o ? (o.kind === 'seri' ? 'açtı ' + o.total : 'açtı ' + o.count + ' çift') : 'açmadı'),
+      pile(q, takeable));
+  };
 
-  /* masadaki perler */
-  const tableEls = st.table.map((m) => {
-    const owner = st.seats[m.seat].name;
+  /* orta: deste + gosterge + masadaki perler */
+  const deck = h('div', { class: 'deck' + (canDraw ? ' take' : ''), onclick: canDraw ? () => send101((s) => O1.drawPile(s, me)) : null, role: 'button', 'aria-label': 'Desteden çek' },
+    h('div', { class: 'stack' }, h('i', {}), h('i', {}), h('i', {}), h('b', {}, st.pile.length)), h('span', { class: 'sm' }, canDraw ? 'Çek' : 'Deste'));
+  const gos = h('div', { class: 'gos' }, h('span', { class: 'sm' }, 'Gösterge'), tileEl(st.ind, { mini: true }),
+    h('span', { class: 'sm' }, 'Okey'), h('div', { class: 'tile mini' }, h('span', { class: 'n', style: 'color:' + TCOL[ok.c] }, ok.n), h('i', { class: 'ring', style: 'color:' + TCOL[ok.c] })));
+  const mkMeld = (m) => {
     const canTry = myTurn && step === 'play' && G.sel.length === 1 && opened && opened.kind === 'seri' && m.kind !== 'pair';
     return h('div', { class: 'meld' + (canTry ? ' tryable' : ''), role: canTry ? 'button' : null, onclick: canTry ? () => { const id = G.sel[0]; send101((s) => O1.process(s, me, id, m.id), () => { G.sel = []; }); } : null },
-      h('span', { class: 'own' }, owner.slice(0, 7)),
-      h('span', { class: 'tl' }, m.tiles.map((i) => tileEl(i, { mini: true }))));
-  });
-  const felt = h('div', { class: 'felt' }, h('div', { class: 'seats' }, oppEls), centre,
+      m.tiles.map((i) => tileEl(i, { mini: true })));
+  };
+  const bands = [0, 1, 2, 3].map((k) => (me + k) % 4).filter((q) => st.table.some((m) => m.seat === q)).map((q) =>
+    h('div', { class: 'band' + (q === me ? ' me' : '') }, h('span', { class: 'own' }, st.seats[q].name.slice(0, 8)), h('div', { class: 'mw' }, st.table.filter((m) => m.seat === q).map(mkMeld))));
+  const tableEls = bands;
+  const mid = h('div', { class: 'mid', style: 'grid-area:mid' },
     h('div', { class: 'melds2' }, tableEls.length ? tableEls : h('span', { class: 'sm', style: 'padding:6px' }, 'Masada henüz per yok')));
+  const mine = h('div', { class: 'botrow' + (myTurn ? ' turn' : ''), style: 'grid-area:bot' }, deck, gos,
+    h('div', { id: 'disc101', class: 'pile mine' + (myTurn && step === 'play' ? ' drop' : '') },
+      (() => { const d = st.disc[me], t = d.length ? d[d.length - 1] : null; return t != null ? tileEl(t, { mini: true }) : h('div', { class: 'tile mini empty' }); })(),
+      h('span', { class: 'sm' }, myTurn && step === 'play' ? 'Taşı buraya bırak' : 'Atıklarım')));
+  const felt = h('div', { class: 'tbl' }, seat(top, 'top', false), seat(left, 'left', canDraw && st.disc[left].length > 0 && !st.noTake.includes(st.disc[left][st.disc[left].length - 1])), mid, seat(right, 'right', false), mine);
 
-  /* istaka */
-  const W = Math.min(window.innerWidth, 520) - 32 - 20 - 16, tw = Math.max(24, Math.floor((W - (PERROW - 1) * 2) / PERROW));
-  const shelves = [0, 1].map((r) => h('div', { class: 'shelf' }, Array.from({ length: PERROW }, (_, c) => {
-    const k = r * PERROW + c, id = G.slots[k];
-    return h('div', { class: 'slot', 'data-s': String(k) }, id != null ? tileEl(id, { sel: G.sel.includes(id), isler: kolay && tableHas && O1.isIsler(st, id) }) : null);
-  })));
-  const rack = h('div', { class: 'wood' + (myTurn ? ' mine' : ''), style: '--tw:' + tw + 'px' }, shelves);
-  rack.addEventListener('pointerdown', rackDown);
-
-  /* acilis */
-  const groups = selGroups(G);
-  const sums = groups.map((gr) => (gr.length === 2 ? (O1.pair(gr, ok) ? { pair: true } : null) : O1.group(gr, ok)));
+  /* acilis hesabi */
+  const runs = runsOf(G);
+  const info = runs.map((ids) => evalRun(ids, ok));
+  let groups, series, pairsOnly;
+  if (G.sel.length) {
+    groups = selGroups(G);
+  } else {
+    series = runs.filter((ids, i) => info[i] && info[i].kind === 'seri'); pairsOnly = runs.filter((ids, i) => info[i] && info[i].kind === 'cift');
+    groups = series.length ? series : pairsOnly;
+  }
+  const sums = groups.map((gr) => evalRun(gr, ok));
   const allPairs = groups.length > 0 && groups.every((g) => g.length === 2);
-  const stTotal = allPairs ? 0 : sums.reduce((a, g) => a + (g && !g.pair ? g.value : 0), 0);
+  const stTotal = allPairs ? 0 : sums.reduce((a, g) => a + (g && g.kind === 'seri' ? g.value : 0), 0);
   const thr = allPairs ? O1.thrPairs(st, me) : O1.thrSeries(st, me);
   const canOpen = !opened && myTurn && step === 'play';
   const needDecl = !kolay && !allPairs;
-  const decl = h('input', { type: 'number', inputmode: 'numeric', placeholder: 'toplam', 'aria-label': 'Açılış toplamı', value: G.decl, style: 'width:90px;min-height:42px;padding:0 10px', oninput: (e) => { G.decl = e.target.value; } });
-  const live = canOpen && kolay && groups.length ? h('div', { class: 'live' },
-    sums.map((s, i) => h('span', { class: 'chip ' + (s ? 'ok' : 'bad') }, s ? (s.pair ? 'çift ✓' : s.value) : '✗')),
-    h('b', { style: 'margin-left:auto;color:' + ((allPairs ? groups.length : stTotal) >= thr ? '#8fe0b0' : '#e0bf70') }, allPairs ? groups.length + ' / ' + thr + ' çift' : stTotal + ' / ' + thr)) : null;
+
+  /* istaka */
+  const markOf = new Map();
+  if (kolay) runs.forEach((ids, i) => { const k = info[i] ? 'ok' : ''; if (k) ids.forEach((id) => markOf.set(id, k)); });
+  const shelves = [0, 1].map((r) => h('div', { class: 'shelf' }, Array.from({ length: PERROW }, (_, c) => {
+    const k = r * PERROW + c, id = G.slots[k];
+    return h('div', { class: 'slot', 'data-s': String(k) }, id != null ? tileEl(id, { sel: G.sel.includes(id), grp: markOf.get(id), isler: kolay && tableHas && O1.isIsler(st, id) }) : null);
+  })));
+  const rack = h('div', { class: 'wood' + (myTurn ? ' mine' : '') }, shelves);
+  rack.addEventListener('pointerdown', rackDown);
+
+  const decl = h('input', { type: 'number', inputmode: 'numeric', placeholder: 'toplam', 'aria-label': 'Açılış toplamı', value: G.decl, style: 'width:96px;min-height:44px;padding:0 10px', oninput: (e) => { G.decl = e.target.value; } });
+  const live = canOpen && kolay ? h('div', { class: 'live' },
+    h('span', {}, groups.length ? (allPairs ? groups.length + ' çift' : groups.length + ' per') : 'Perlerini yan yana diz'),
+    h('b', { style: 'margin-left:auto;color:' + ((allPairs ? groups.length : stTotal) >= thr ? '#8fe0b0' : '#e0bf70') }, (allPairs ? groups.length + ' / ' + thr + ' çift' : stTotal + ' / ' + thr))) : null;
   const openBtn = canOpen ? h('button', { type: 'button', class: 'act pri', disabled: !groups.length, onclick: () => {
-    let res = null;
-    send101((s) => { res = O1.open(s, me, groups, parseInt(G.decl, 10)); return res.err || null; }, () => { G.sel = []; G.decl = ''; if (res && res.bad) toast('Yanlış açtın: ' + res.bad + ' (+101 ceza)'); });
+    let res = null; const gs = groups.map((g) => g.slice());
+    send101((s) => { res = O1.open(s, me, gs, parseInt(G.decl, 10)); return res.err || null; }, () => { G.sel = []; G.decl = ''; if (res && res.bad) toast('Yanlış açtın: ' + res.bad + ' (+101 ceza)'); });
   } }, 'Aç') : null;
   const discBtn = h('button', { type: 'button', class: 'act' + (opened || !canOpen ? ' pri' : ''), disabled: !myTurn || step !== 'play' || G.sel.length !== 1,
     onclick: () => { const id = G.sel[0]; send101((s) => O1.discard(s, me, id), () => { G.sel = []; }); } }, 'Taşı at');
-  const hint = !myTurn ? (st.phase === 'play' ? st.seats[st.cur.seat].name + ' oynuyor...' : '') : step === 'draw' ? 'Desteden ya da soldaki atıktan taş çek' : (!opened ? 'Perlerini ıstakada yan yana diz, seçip "Aç"a bas. Sonra bir taş at.' : 'İşlemek için taşı seç, masadaki pere dokun. Sonra bir taş at.');
-  const logLast = (st.log || []).slice(-1)[0] || '';
-  const scoreEls = h('div', { class: 'score' }, [0, 1, 2, 3].map((q) => h('span', { class: q === me ? 'me' : '' }, st.seats[q].name.slice(0, 7) + ' ', h('b', {}, st.totals[q]))));
+  const hint = !myTurn ? ((st.log || []).slice(-1)[0] || '') : step === 'draw' ? 'Desteden ya da soldaki atıktan taş çek' : (!opened ? 'Perlerini yan yana diz, "Aç"a bas. Sonra bir taş at.' : 'İşlemek için taşı seç, masadaki pere dokun. Sonra bir taş at.');
 
   if (st.phase === 'handEnd' || st.phase === 'gameEnd') {
     const hr = st.handRes;
-    return h('div', { class: 's' }, info,
-      h('div', { class: 'felt', style: 'padding:16px' }, h('p', { class: 't', style: 'font-size:24px;color:#f3e7c4' }, st.phase === 'gameEnd' ? 'Oyun bitti' : 'El bitti'),
+    return h('div', { class: 'okey', style: '--tw:' + sz.tw + 'px;--mw:' + sz.mw + 'px' }, h('div', { class: 'in' }, hud,
+      h('div', { class: 'felt', style: 'padding:22px;margin:auto;width:min(520px,100%)' }, h('p', { class: 't', style: 'font-size:26px;color:#f3e7c4' }, st.phase === 'gameEnd' ? 'Oyun bitti' : 'El bitti'),
         h('p', { class: 'sm', style: 'margin:4px 0 10px' }, hr.fin >= 0 ? st.seats[hr.fin].name + ' eli bitirdi' + (hr.k > 1 ? ' (x' + hr.k + ')' : '') : 'Deste bitti, kimse bitiremedi'),
-        h('table', { class: 'tbl' }, h('tr', {}, h('th', {}, 'Oyuncu'), h('th', {}, 'El'), h('th', {}, 'Toplam')),
+        h('table', { class: 'tbl2' }, h('tr', {}, h('th', {}, 'Oyuncu'), h('th', {}, 'El'), h('th', {}, 'Toplam')),
           st.seats.map((sd, q) => h('tr', { class: q === me ? 'me' : '' }, h('td', {}, sd.name + (cfg.team ? ' (' + (q % 2 ? 'B' : 'A') + ')' : '')), h('td', {}, (hr.res[q] > 0 ? '+' : '') + hr.res[q]), h('td', {}, h('b', {}, st.totals[q]))))),
-        h('p', { class: 'sm', style: 'margin-top:10px' }, st.phase === 'gameEnd' ? 'Puanlar dağıtılıyor...' : 'Sonraki el birazdan başlıyor. Düşük puan kazanır.')));
+        h('p', { class: 'sm', style: 'margin-top:10px' }, st.phase === 'gameEnd' ? 'Puanlar dağıtılıyor...' : 'Sonraki el birazdan başlıyor. Düşük puan kazanır.'))));
   }
-  return h('div', { class: 's', style: 'gap:8px' }, info, timer, felt, h('div', { class: 'hintline' }, logLast && !myTurn ? logLast : hint), live, rack,
+  return h('div', { class: 'okey', style: '--tw:' + sz.tw + 'px;--mw:' + sz.mw + 'px' }, h('div', { class: 'in' }, hud, timer, felt, h('div', { class: 'hintline' }, hint), live, rack,
     h('div', { class: 'bar' }, openBtn, needDecl && canOpen ? decl : null, discBtn,
-      h('button', { type: 'button', class: 'act', onclick: () => sortRack('renk') }, 'Renge diz'), h('button', { type: 'button', class: 'act', onclick: () => sortRack('sayi') }, 'Sayıya diz')),
-    scoreEls);
+      h('button', { type: 'button', class: 'act', onclick: () => autoArrange('seri') }, 'Seri diz'),
+      h('button', { type: 'button', class: 'act', onclick: () => autoArrange('cift') }, 'Çift diz'))));
 }
 function tick101() {
   const R = S.room, el = document.getElementById('tmr2');
@@ -1391,6 +1466,16 @@ function done101() {
     h('button', { class: 'b', type: 'button', onclick: () => closeRoom() }, 'Salona dön'));
 }
 const row0 = (R) => R.row.game;
+
+/* masadaki acik taslar kaydirmasiz tek ekrana sigsin: sigana kadar kucult */
+function fitMelds() {
+  const el = document.querySelector('.melds2'); if (!el) return;
+  const root = document.querySelector('.okey'); if (!root) return;
+  let mm = parseInt(getComputedStyle(root).getPropertyValue('--mw')) || 22;
+  mm = Math.min(mm + 4, 34); el.style.setProperty('--mm', mm + 'px');
+  let guard = 0;
+  while (el.scrollHeight > el.clientHeight + 1 && mm > 10 && guard++ < 40) { mm--; el.style.setProperty('--mm', mm + 'px'); }
+}
 
 /* ===== Kristal Mağarası: eşleştirme oyunu motoru (görselden bağımsız) ===== */
 const M3 = (() => {
