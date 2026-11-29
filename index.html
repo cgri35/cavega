@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#14122b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="CaveGa">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<title>CaveGa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#14122b;color:#efeaff;font-family:Nunito,system-ui,sans-serif}
+#app{height:100%;display:flex;flex-direction:column;max-width:520px;margin:0 auto}
+.scroll{flex:1;min-height:0;overflow-y:auto;padding:20px 16px 16px;padding-top:max(20px,env(safe-area-inset-top))}
+.s{display:flex;flex-direction:column;gap:14px}
+.c{background:#1e1b3d;border:1px solid #332e63;border-radius:18px;padding:16px}
+.t{font-family:'Baloo 2',sans-serif;font-weight:800;margin:0;line-height:1.1}
+.m{color:#a8a2d4;font-size:13px;margin:0}
+.b{border:0;border-radius:14px;padding:0 18px;min-height:48px;font:800 17px Nunito,sans-serif;background:#ffb43a;color:#2a1a00;cursor:pointer}
+.b:disabled{opacity:.5;cursor:default}
+.g{background:transparent;color:#efeaff;border:2px solid #332e63}
+input{font:700 17px Nunito,sans-serif;color:#efeaff;background:#14122b;border:2px solid #332e63;border-radius:12px;padding:0 14px;min-height:48px;width:100%}
+input:focus{outline:2px solid #ffb43a;border-color:#ffb43a}
+nav{flex:0 0 auto;display:flex;background:#1e1b3d;border-top:1px solid #332e63;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;min-height:60px;border:0;background:transparent;font:800 13px Nunito,sans-serif;cursor:pointer;color:#a8a2d4;border-top:3px solid transparent}
+nav button.on{color:#ffb43a;border-top-color:#ffb43a}
+.row{display:grid;grid-template-columns:30px 1fr auto;gap:10px;align-items:center;background:#1e1b3d;border-radius:12px;padding:10px 12px;position:relative;overflow:hidden}
+.row .bar{position:absolute;left:0;top:0;bottom:0;background:#2b2660}
+.row>*{position:relative}
+.row.me{outline:2px solid #ffb43a}
+.gold{background:#3a2b0b;border-color:#7a5a16}
+.err{color:#ff9b9b;font-weight:800;font-size:14px;margin:0}
+.tag{font-size:12px;font-weight:800;padding:4px 10px;border-radius:99px;white-space:nowrap;color:#a8a2d4;border:1px solid #a8a2d4}
+#toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:#efeaff;color:#14122b;font-weight:800;padding:10px 16px;border-radius:12px;max-width:90%;z-index:9;display:none}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="toast" role="status"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script>
+const CFG = window.CAVEGA_CONFIG;
+const sb = window.supabase.createClient(CFG.url, CFG.key);
+const APP = document.getElementById('app');
+const S = { user: null, profile: null, tab: 'ana', board: [], prize: '', prizes: [], stats: null, deg: 0, spinning: false };
+const COL = ['#ffb43a', '#ff6b6b', '#43d9a0', '#6cb6ff', '#c58bff', '#ff8fd0'];
+const SOLO_CAP = 30;
+
+function h(tag, attrs, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (k === 'class') e.className = v;
+    else if (k === 'style') e.style.cssText = v;
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else if (v !== false && v != null) e.setAttribute(k, v);
+  }
+  for (const c of kids.flat()) {
+    if (c == null || c === false) continue;
+    e.append(c.nodeType ? c : document.createTextNode(String(c)));
+  }
+  return e;
+}
+let toastT;
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.style.display = 'block';
+  clearTimeout(toastT); toastT = setTimeout(() => (t.style.display = 'none'), 3200);
+}
+function cleanNick(s) {
+  return s.trim().toLowerCase()
+    .replace(/̇/g, '').replace(/ç/g, 'c').replace(/ğ/g, 'g').replace(/ı/g, 'i')
+    .replace(/ö/g, 'o').replace(/ş/g, 's').replace(/ü/g, 'u').replace(/[^a-z0-9_]/g, '');
+}
+const toEmail = (n) => n + '@cavega.app';
+
+/* ---------- veri ---------- */
+async function loadPublic() {
+  const [b, p] = await Promise.all([sb.rpc('get_leaderboard'), sb.rpc('current_prize')]);
+  S.board = b.data || [];
+  S.prize = p.data || '';
+}
+async function loadAll() {
+  await loadPublic();
+  const [pr, st, pz] = await Promise.all([
+    sb.from('profiles').select('*').eq('id', S.user.id).maybeSingle(),
+    sb.rpc('my_stats'),
+    sb.from('prizes').select('*').order('id')
+  ]);
+  S.profile = pr.data;
+  S.stats = (st.data && st.data[0]) || { week_points: 0, total_points: 0, solo_today: 0 };
+  S.prizes = pz.data || [];
+}
+
+/* ---------- giris ---------- */
+function renderLogin(msg) {
+  const nick = h('input', { id: 'nk', type: 'text', autocomplete: 'username', autocapitalize: 'none', spellcheck: 'false', placeholder: 'ör. cavesa' });
+  const pw = h('input', { id: 'pw', type: 'password', autocomplete: 'current-password', placeholder: 'en az 6 karakter' });
+  const err = h('p', { class: 'err', role: 'alert' }, msg || '');
+  const bLogin = h('button', { class: 'b', type: 'button' }, 'Giriş yap');
+  const bReg = h('button', { class: 'b g', type: 'button' }, 'Yeni hesap oluştur');
+  const busy = (v) => { bLogin.disabled = v; bReg.disabled = v; };
+
+  bLogin.onclick = async () => {
+    const n = cleanNick(nick.value);
+    if (!n || !pw.value) { err.textContent = 'Takma ad ve şifre yaz.'; return; }
+    busy(true); err.textContent = '';
+    const { error } = await sb.auth.signInWithPassword({ email: toEmail(n), password: pw.value });
+    busy(false);
+    if (error) { err.textContent = /confirm/i.test(error.message) ? 'Hesap onay bekliyor. Yöneticiye haber ver.' : 'Takma ad veya şifre yanlış.'; return; }
+    await afterAuth();
+  };
+  bReg.onclick = async () => {
+    const n = cleanNick(nick.value);
+    if (n.length < 3 || n.length > 16) { err.textContent = 'Takma ad 3-16 harf veya rakam olsun (boşluk yok).'; return; }
+    if (pw.value.length < 6) { err.textContent = 'Şifre en az 6 karakter olsun.'; return; }
+    busy(true); err.textContent = '';
+    const { data, error } = await sb.auth.signUp({
+      email: toEmail(n), password: pw.value,
+      options: { data: { nick: n, display: nick.value.trim().slice(0, 20) } }
+    });
+    if (error) {
+      busy(false);
+      err.textContent = /registered|exists/i.test(error.message) ? 'Bu takma ad alınmış, başka bir tane dene.' : 'Kayıt olmadı: ' + error.message;
+      return;
+    }
+    if (!data.session) {
+      const r = await sb.auth.signInWithPassword({ email: toEmail(n), password: pw.value });
+      if (r.error) { busy(false); err.textContent = 'Hesap açıldı ama giriş onay bekliyor: ' + r.error.message; return; }
+    }
+    busy(false);
+    await afterAuth();
+  };
+
+  const board = h('div', { class: 's', style: 'gap:8px' }, leaderRows(), h('p', { class: 'm' }, 'Bu haftanın sıralaması'));
+  APP.replaceChildren(h('div', { class: 'scroll' }, h('div', { class: 's' },
+    h('div', {}, h('p', { class: 't', style: 'font-size:36px' }, 'Cave', h('span', { style: 'color:#ffb43a' }, 'Ga')), h('p', { class: 'm', style: 'margin-top:6px' }, 'Aile oyun salonu')),
+    prizeCard(false),
+    board,
+    h('div', { class: 'c s', style: 'gap:10px' },
+      h('div', {}, h('label', { class: 'm', for: 'nk' }, 'Takma ad'), nick),
+      h('div', {}, h('label', { class: 'm', for: 'pw' }, 'Şifre'), pw),
+      err, bLogin, bReg,
+      h('p', { class: 'm' }, 'Mail ve telefon yok. Takma adın ve şifren yeter, puanların hesabında kalır.')
+    )
+  )));
+}
+async function afterAuth() {
+  const { data } = await sb.auth.getSession();
+  S.user = data.session.user;
+  S.tab = 'ana';
+  await loadAll();
+  renderMain();
+}
+
+/* ---------- ortak parcalar ---------- */
+function leaderRows() {
+  const max = Math.max(1, ...S.board.map((r) => Number(r.points)));
+  if (!S.board.length) return h('p', { class: 'm' }, 'Henüz kimse yok. İlk kayıt olan sen ol.');
+  return h('div', { class: 's', style: 'gap:8px' }, S.board.map((r, i) =>
+    h('div', { class: 'row' + (S.profile && r.nick === S.profile.nick ? ' me' : '') },
+      h('div', { class: 'bar', style: 'width:' + Math.round((Number(r.points) / max) * 100) + '%' }),
+      h('span', { class: 't', style: 'font-size:20px;color:' + (i === 0 && r.points > 0 ? '#ffd36b' : '#a8a2d4') }, i + 1),
+      h('b', {}, r.display),
+      h('b', { style: 'color:#ffd36b' }, r.points)
+    )));
+}
+function prizeCard(withBtn) {
+  return h('div', { class: 'c gold', style: 'display:flex;justify-content:space-between;align-items:center;gap:12px' },
+    h('div', {}, h('p', { class: 'm', style: 'color:#e8cf8e' }, 'Haftanın ödülü'),
+      h('p', { class: 't', style: 'font-size:22px;color:#ffd36b' }, S.prize || 'Henüz çevrilmedi')),
+    withBtn ? h('button', { class: 'b', type: 'button', style: 'min-height:44px', onclick: () => go('cark') }, 'Çark') : null);
+}
+function go(tab) { S.tab = tab; renderMain(); }
+
+/* ---------- ana uygulama ---------- */
+function renderMain() {
+  const tabs = [['ana', 'Salon'], ['cark', 'Çark'], ['oyun', 'Oyunlar'], ['profil', 'Profil']];
+  const view = { ana: viewAna, cark: viewCark, oyun: viewOyun, profil: viewProfil }[S.tab]();
+  APP.replaceChildren(
+    h('div', { class: 'scroll' }, view),
+    h('nav', {}, tabs.map(([k, l]) => h('button', { type: 'button', class: S.tab === k ? 'on' : '', onclick: () => go(k) }, l)))
+  );
+}
+
+function viewAna() {
+  const used = Math.min(SOLO_CAP, Number(S.stats.solo_today));
+  return h('div', { class: 's' },
+    h('div', {}, h('p', { class: 'm' }, 'Hoş geldin'), h('p', { class: 't', style: 'font-size:30px' }, S.profile ? S.profile.display : '')),
+    h('div', { class: 'c s', style: 'gap:8px' },
+      h('div', { style: 'display:flex;justify-content:space-between' }, h('b', {}, 'Bugünkü tek kişilik puanın'), h('b', { style: 'color:#ffd36b' }, used + ' / ' + SOLO_CAP)),
+      h('div', { style: 'height:10px;background:#14122b;border-radius:6px;overflow:hidden' }, h('div', { style: 'height:100%;background:#ffb43a;width:' + Math.round((used / SOLO_CAP) * 100) + '%' })),
+      h('p', { class: 'm' }, 'Tek başına oynayarak günde en fazla ' + SOLO_CAP + ' puan alırsın. Çok oyunculu oyunlar daha çok puan verir.')),
+    prizeCard(true),
+    h('p', { class: 't', style: 'font-size:20px' }, 'Bu haftanın sıralaması'),
+    leaderRows()
+  );
+}
+
+function viewCark() {
+  const admin = S.profile && S.profile.is_admin;
+  const n = S.prizes.length, seg = 360 / Math.max(n, 1);
+  const stops = S.prizes.map((p, i) => COL[i % 6] + ' ' + i * seg + 'deg ' + (i + 1) * seg + 'deg').join(',');
+  const wheel = n >= 2
+    ? h('div', { style: 'position:relative;width:240px;height:240px;margin:8px auto 0' },
+        h('div', { style: 'position:absolute;left:50%;top:-10px;margin-left:-12px;width:0;height:0;border-left:12px solid transparent;border-right:12px solid transparent;border-top:22px solid #fff;z-index:2' }),
+        h('div', { id: 'wheel', style: 'position:relative;width:240px;height:240px;border-radius:50%;border:6px solid #fff;background:conic-gradient(' + stops + ');transition:transform 4s cubic-bezier(.1,.7,.1,1);transform:rotate(' + S.deg + 'deg)' },
+          S.prizes.map((p, i) => h('div', { style: 'position:absolute;left:50%;top:50%;width:96px;height:20px;margin:-10px 0 0 -48px;text-align:center;font:800 11px Nunito,sans-serif;color:#1a1030;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;transform:rotate(' + (i + 0.5) * seg + 'deg) translateY(-76px)' }, p.name))))
+    : h('div', { class: 'c' }, h('p', { class: 'm' }, admin ? 'Çark için en az 2 ödül ekle.' : 'Yönetici henüz ödül eklemedi.'));
+
+  const spinBtn = h('button', { class: 'b', type: 'button', id: 'spin', disabled: !admin || n < 2 }, 'Çarkı çevir');
+  spinBtn.onclick = spin;
+
+  const list = h('div', { class: 'c s', style: 'gap:8px' }, h('b', {}, 'Ödül listesi'),
+    n ? S.prizes.map((p, i) => h('div', { style: 'display:flex;align-items:center;justify-content:space-between;gap:8px' },
+      h('span', { style: 'display:flex;align-items:center;gap:8px;min-width:0' }, h('i', { style: 'width:14px;height:14px;border-radius:50%;background:' + COL[i % 6] + ';flex:0 0 14px' }), p.name),
+      admin ? h('button', { class: 'b g', type: 'button', style: 'min-height:44px;padding:0 12px;font-size:14px', onclick: () => delPrize(p.id) }, 'Sil') : null))
+      : h('p', { class: 'm' }, 'Liste boş.'),
+    admin ? addPrizeForm() : h('p', { class: 'm' }, 'Ödülleri sadece yönetici ekler ve siler.'));
+
+  return h('div', { class: 's' },
+    h('div', {}, h('p', { class: 't', style: 'font-size:30px' }, 'Ödül çarkı'), h('p', { class: 'm', style: 'margin-top:4px' }, 'Çıkan ödül haftanın ödülü olur.')),
+    wheel,
+    S.prize ? prizeCard(false) : null,
+    admin ? spinBtn : h('p', { class: 'm', style: 'text-align:center' }, 'Çarkı yönetici çevirir.'),
+    list);
+}
+function addPrizeForm() {
+  const inp = h('input', { type: 'text', maxlength: '40', placeholder: 'Yeni ödül yaz', 'aria-label': 'Yeni ödül' });
+  const add = async () => {
+    const v = inp.value.trim();
+    if (!v) return;
+    if (S.prizes.length >= 12) { toast('En fazla 12 ödül olur.'); return; }
+    const { error } = await sb.from('prizes').insert({ name: v });
+    if (error) { toast('Eklenemedi: ' + error.message); return; }
+    await reloadPrizes();
+  };
+  inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') add(); });
+  return h('div', { style: 'display:flex;gap:8px' }, inp, h('button', { class: 'b', type: 'button', onclick: add }, 'Ekle'));
+}
+async function reloadPrizes() {
+  const { data } = await sb.from('prizes').select('*').order('id');
+  S.prizes = data || [];
+  renderMain();
+}
+async function delPrize(id) {
+  const { error } = await sb.from('prizes').delete().eq('id', id);
+  if (error) { toast('Silinemedi: ' + error.message); return; }
+  await reloadPrizes();
+}
+function spin() {
+  if (S.spinning || S.prizes.length < 2) return;
+  const n = S.prizes.length, seg = 360 / n, idx = Math.floor(Math.random() * n);
+  const center = (idx + 0.5) * seg, cur = S.deg % 360;
+  const delta = ((-center - cur) % 360 + 360) % 360;
+  S.deg += 1800 + delta; S.spinning = true;
+  document.getElementById('spin').disabled = true;
+  document.getElementById('wheel').style.transform = 'rotate(' + S.deg + 'deg)';
+  setTimeout(async () => {
+    S.spinning = false;
+    const name = S.prizes[idx].name;
+    const { error } = await sb.rpc('set_week_prize', { p_name: name });
+    if (error) toast('Kaydedilemedi: ' + error.message); else S.prize = name;
+    renderMain();
+  }, 4300);
+}
+
+function viewOyun() {
+  const games = ['101 Okey', 'Vampir Köylü', 'Pişti', 'Batak', 'Bilgi Yarışı', 'Çiz ve Bil'];
+  const admin = S.profile && S.profile.is_admin;
+  return h('div', { class: 's' },
+    h('p', { class: 't', style: 'font-size:30px' }, 'Oyunlar'),
+    games.map((g) => h('div', { class: 'c', style: 'display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px' },
+      h('p', { class: 't', style: 'font-size:19px' }, g), h('span', { class: 'tag' }, 'Yakında'))),
+    admin ? h('div', { class: 'c s', style: 'gap:8px' },
+      h('b', {}, 'Yönetici testi'),
+      h('p', { class: 'm' }, 'Puan sisteminin çalıştığını denemek için. Günlük tek kişilik sınır burada da geçerli.'),
+      h('button', { class: 'b g', type: 'button', onclick: testPoints }, '+5 deneme puanı')) : null);
+}
+async function testPoints() {
+  const { data, error } = await sb.rpc('award_points', { p_game: 'test', p_kind: 'solo', p_points: 5 });
+  if (error) { toast('Hata: ' + error.message); return; }
+  toast(data > 0 ? '+' + data + ' puan eklendi' : 'Bugünkü sınır doldu');
+  await loadAll(); renderMain();
+}
+
+function viewProfil() {
+  const st = (v, l) => h('div', { class: 'c', style: 'padding:12px;text-align:center' }, h('p', { class: 't', style: 'font-size:26px;color:#ffd36b' }, v), h('p', { class: 'm' }, l));
+  return h('div', { class: 's' },
+    h('div', {}, h('p', { class: 't', style: 'font-size:30px' }, S.profile ? S.profile.display : ''),
+      h('p', { class: 'm', style: 'margin-top:4px' }, (S.profile && S.profile.is_admin ? 'Salon yöneticisi · ' : '') + '@' + (S.profile ? S.profile.nick : ''))),
+    h('div', { style: 'display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px' }, st(S.stats.week_points, 'Bu hafta'), st(S.stats.total_points, 'Genel toplam')),
+    h('button', { class: 'b g', type: 'button', onclick: logout }, 'Çıkış yap'));
+}
+async function logout() {
+  await sb.auth.signOut();
+  S.user = null; S.profile = null;
+  await loadPublic(); renderLogin();
+}
+
+/* ---------- baslat ---------- */
+(async function boot() {
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  try {
+    const { data } = await sb.auth.getSession();
+    if (data.session) { S.user = data.session.user; await loadAll(); if (S.profile) { renderMain(); return; } }
+    await loadPublic();
+  } catch (e) { /* ag hatasi: giris ekrani acilir */ }
+  renderLogin();
+})();
+</script>
+</body>
+</html>
