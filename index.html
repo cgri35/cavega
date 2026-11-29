@@ -191,7 +191,25 @@ function prizeCard(withBtn) {
 function go(tab) {
   S.tab = tab; renderMain();
   if (tab === 'yonet') loadAdmin().then(renderMain);
+  else syncNow();
 }
+/* es zamanli guncelleme: veri degistiyse ekrani yeniler, yazarken/oyundayken dokunmaz */
+let syncBusy = false;
+async function syncNow() {
+  if (!S.user || syncBusy || document.hidden) return;
+  syncBusy = true;
+  try {
+    const sig = () => JSON.stringify([S.board, S.prize, S.stats, S.profile, S.prizes]);
+    const before = sig();
+    await loadAll();
+    const idle = !S.room && !S.m3 && !S.g;
+    if (sig() !== before && idle && (S.tab === 'ana' || S.tab === 'oyun')) renderMain();
+  } catch (e) { /* ag hatasi: bir sonraki turda tekrar dener */ }
+  syncBusy = false;
+}
+setInterval(syncNow, 8000);
+document.addEventListener('visibilitychange', syncNow);
+window.addEventListener('focus', syncNow);
 
 /* ---------- ana uygulama ---------- */
 function renderMain() {
