@@ -2012,8 +2012,26 @@ async function act(p, okMsg) {
   const { error } = await p;
   if (error) { toast('Hata: ' + error.message); return; }
   toast(okMsg);
-  await Promise.all([loadAdmin(), loadPublic()]);
+  await Promise.all([loadAdmin(), loadAll()]);
   renderMain();
+}
+function confirmPw(title, desc, run) {
+  const word = h('input', { type: 'text', autocomplete: 'off', autocapitalize: 'characters', placeholder: 'SIFIRLA yaz', 'aria-label': 'Onay kelimesi' });
+  const pw = h('input', { type: 'password', autocomplete: 'current-password', placeholder: 'şifren', 'aria-label': 'Şifren' });
+  const ov = h('div', { style: 'position:fixed;inset:0;background:#000b;z-index:50;display:flex;align-items:center;justify-content:center;padding:18px' });
+  const close = () => ov.remove();
+  const go = h('button', { class: 'b', type: 'button', style: 'flex:1;background:#ff6b6b;color:#1a1440', onclick: async () => {
+    if (word.value.trim().toUpperCase() !== 'SIFIRLA') return toast('Onay kelimesi yanlış');
+    if (!pw.value) return toast('Şifreni yaz');
+    go.disabled = true;
+    const r = await sb.auth.signInWithPassword({ email: toEmail(S.profile.nick), password: pw.value });
+    if (r.error) { go.disabled = false; toast('Şifre yanlış'); return; }
+    close(); await run();
+  } }, 'Sıfırla');
+  ov.append(h('div', { class: 'c s', style: 'max-width:380px;width:100%;gap:10px;border:2px solid #ff6b6b' },
+    h('p', { class: 't', style: 'font-size:22px;color:#ff6b6b' }, title), h('p', { class: 'm' }, desc), word, pw,
+    h('div', { style: 'display:flex;gap:8px' }, h('button', { class: 'b g', type: 'button', style: 'flex:1', onclick: close }, 'Vazgeç'), go)));
+  document.body.append(ov);
 }
 function viewYonet() {
   const box = h('div', { class: 's' },
@@ -2021,6 +2039,9 @@ function viewYonet() {
       h('p', { class: 'm', style: 'margin-top:4px' }, 'Bir kişiye dokun, işlemleri gör.')));
   if (!S.users) { box.append(h('p', { class: 'm' }, 'Yükleniyor...')); return box; }
   S.users.forEach((u) => box.append(userCard(u)));
+  box.append(h('div', { class: 'c s', style: 'gap:8px;border:1px solid #ff6b6b66;margin-top:10px' }, h('b', { style: 'color:#ff6b6b' }, 'Tehlikeli bölge'),
+    h('p', { class: 'm' }, 'Herkesin tüm puanını siler (hafta ve genel toplam). Geri alınamaz.'),
+    h('button', { class: 'b g', type: 'button', onclick: () => confirmPw('Tüm puanları sıfırla', 'Herkesin puanı silinir. Onay kelimesini ve şifreni yaz.', () => act(sb.rpc('admin_reset_points', { p_id: null, p_confirm: 'SIFIRLA' }), 'Tüm puanlar sıfırlandı')) }, 'Tüm puanları sıfırla')));
   return box;
 }
 function userCard(u) {
@@ -2044,6 +2065,7 @@ function userCard(u) {
         btn('Çıkar', () => { const v = parseInt(pts.value, 10); if (!v || v < 1) return toast('Puan yaz'); act(sb.rpc('admin_adjust_points', { p_id: u.id, p_delta: -v, p_note: 'yönetici' }), '-' + v + ' çıkarıldı'); }, 'g'))),
     h('div', { class: 's', style: 'gap:6px' }, h('b', {}, 'Şifre sıfırla'), pw,
       btn('Şifreyi değiştir', () => { if (pw.value.length < 6) return toast('Şifre en az 6 karakter'); act(sb.rpc('admin_reset_password', { p_id: u.id, p_pw: pw.value }), 'Şifre değişti'); }, 'g')),
+    btn('Bu kişinin puanını sıfırla', () => confirmPw(u.display + ' puanını sıfırla', 'Bu kişinin tüm puanı silinir. Onay kelimesini ve şifreni yaz.', () => act(sb.rpc('admin_reset_points', { p_id: u.id, p_confirm: 'SIFIRLA' }), 'Puan sıfırlandı')), 'g'),
     btn(u.is_admin ? 'Yönetici yetkisini al' : 'Yönetici yap', () => act(sb.rpc('admin_set_admin', { p_id: u.id, p_val: !u.is_admin }), 'Güncellendi'), 'g', me),
     btn(delNow ? 'Emin misin? Evet, hesabı sil' : 'Hesabı sil', () => {
       if (!delNow) { S.confirmDel = u.id; renderMain(); return; }
