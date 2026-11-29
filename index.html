@@ -176,12 +176,19 @@ function prizeCard(withBtn) {
       h('p', { class: 't', style: 'font-size:22px;color:#ffd36b' }, S.prize || 'Henüz çevrilmedi')),
     withBtn ? h('button', { class: 'b', type: 'button', style: 'min-height:44px', onclick: () => go('cark') }, 'Çark') : null);
 }
-function go(tab) { S.tab = tab; renderMain(); }
+function go(tab) {
+  S.tab = tab; renderMain();
+  if (tab === 'yonet') loadAdmin().then(renderMain);
+}
 
 /* ---------- ana uygulama ---------- */
 function renderMain() {
-  const tabs = [['ana', 'Salon'], ['cark', 'Çark'], ['oyun', 'Oyunlar'], ['profil', 'Profil']];
-  const view = { ana: viewAna, cark: viewCark, oyun: viewOyun, profil: viewProfil }[S.tab]();
+  const isAdm = S.profile && S.profile.is_admin;
+  const tabs = [['ana', 'Salon'], ['cark', 'Çark'], ['oyun', 'Oyunlar']];
+  if (isAdm) tabs.push(['yonet', 'Yönetim']);
+  tabs.push(['profil', 'Profil']);
+  if (S.tab === 'yonet' && !isAdm) S.tab = 'ana';
+  const view = { ana: viewAna, cark: viewCark, oyun: viewOyun, yonet: viewYonet, profil: viewProfil }[S.tab]();
   APP.replaceChildren(
     h('div', { class: 'scroll' }, view),
     h('nav', {}, tabs.map(([k, l]) => h('button', { type: 'button', class: S.tab === k ? 'on' : '', onclick: () => go(k) }, l)))
@@ -289,13 +296,75 @@ async function testPoints() {
   await loadAll(); renderMain();
 }
 
+
+/* ---------- yonetim ---------- */
+async function loadAdmin() {
+  const { data, error } = await sb.rpc('admin_list_users');
+  if (error) { toast('Liste alınamadı: ' + error.message); return; }
+  S.users = data || [];
+}
+async function act(p, okMsg) {
+  const { error } = await p;
+  if (error) { toast('Hata: ' + error.message); return; }
+  toast(okMsg);
+  await Promise.all([loadAdmin(), loadPublic()]);
+  renderMain();
+}
+function viewYonet() {
+  const box = h('div', { class: 's' },
+    h('div', {}, h('p', { class: 't', style: 'font-size:30px' }, 'Yönetim'),
+      h('p', { class: 'm', style: 'margin-top:4px' }, 'Bir kişiye dokun, işlemleri gör.')));
+  if (!S.users) { box.append(h('p', { class: 'm' }, 'Yükleniyor...')); return box; }
+  S.users.forEach((u) => box.append(userCard(u)));
+  return box;
+}
+function userCard(u) {
+  const me = u.id === S.user.id, open = S.sel === u.id;
+  const head = h('button', { type: 'button', class: 'c', style: 'display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;width:100%;color:#efeaff;cursor:pointer;font:inherit',
+      'aria-expanded': open ? 'true' : 'false', onclick: () => { S.sel = open ? null : u.id; S.confirmDel = null; renderMain(); } },
+    h('span', { style: 'min-width:0' }, h('b', { style: 'font-size:17px' }, u.display), h('span', { class: 'm', style: 'display:block' }, '@' + u.nick + (u.is_admin ? ' · yönetici' : '') + (me ? ' · sen' : ''))),
+    h('span', { style: 'text-align:right;flex:0 0 auto' }, h('b', { style: 'color:#ffd36b' }, u.week_points), h('span', { class: 'm', style: 'display:block' }, 'toplam ' + u.total_points)));
+  if (!open) return head;
+
+  const name = h('input', { type: 'text', maxlength: '20', value: u.display, 'aria-label': 'Görünen ad' });
+  const pts = h('input', { type: 'number', inputmode: 'numeric', min: '1', max: '1000', placeholder: 'puan', 'aria-label': 'Puan miktarı' });
+  const pw = h('input', { type: 'text', autocomplete: 'off', placeholder: 'yeni şifre (en az 6)', 'aria-label': 'Yeni şifre' });
+  const btn = (label, fn, cls, dis) => h('button', { type: 'button', class: 'b ' + (cls || ''), style: 'min-height:44px;font-size:15px', disabled: dis || false, onclick: fn }, label);
+  const delNow = S.confirmDel === u.id;
+  const panel = h('div', { class: 'c s', style: 'gap:12px;margin-top:-6px;border-top-left-radius:0;border-top-right-radius:0' },
+    h('div', { class: 's', style: 'gap:6px' }, h('b', {}, 'Görünen ad'), h('div', { style: 'display:flex;gap:8px' }, name, btn('Kaydet', () => act(sb.rpc('admin_set_display', { p_id: u.id, p_name: name.value }), 'Ad değişti')))),
+    h('div', { class: 's', style: 'gap:6px' }, h('b', {}, 'Puan düzelt (bu haftaya yazılır)'), pts,
+      h('div', { style: 'display:flex;gap:8px' },
+        btn('Ekle', () => { const v = parseInt(pts.value, 10); if (!v || v < 1) return toast('Puan yaz'); act(sb.rpc('admin_adjust_points', { p_id: u.id, p_delta: v, p_note: 'yönetici' }), '+' + v + ' eklendi'); }),
+        btn('Çıkar', () => { const v = parseInt(pts.value, 10); if (!v || v < 1) return toast('Puan yaz'); act(sb.rpc('admin_adjust_points', { p_id: u.id, p_delta: -v, p_note: 'yönetici' }), '-' + v + ' çıkarıldı'); }, 'g'))),
+    h('div', { class: 's', style: 'gap:6px' }, h('b', {}, 'Şifre sıfırla'), pw,
+      btn('Şifreyi değiştir', () => { if (pw.value.length < 6) return toast('Şifre en az 6 karakter'); act(sb.rpc('admin_reset_password', { p_id: u.id, p_pw: pw.value }), 'Şifre değişti'); }, 'g')),
+    btn(u.is_admin ? 'Yönetici yetkisini al' : 'Yönetici yap', () => act(sb.rpc('admin_set_admin', { p_id: u.id, p_val: !u.is_admin }), 'Güncellendi'), 'g', me),
+    btn(delNow ? 'Emin misin? Evet, hesabı sil' : 'Hesabı sil', () => {
+      if (!delNow) { S.confirmDel = u.id; renderMain(); return; }
+      S.sel = null; S.confirmDel = null;
+      act(sb.rpc('admin_delete_user', { p_id: u.id }), 'Hesap silindi');
+    }, delNow ? '' : 'g', me));
+  return h('div', {}, head, panel);
+}
+
 function viewProfil() {
   const st = (v, l) => h('div', { class: 'c', style: 'padding:12px;text-align:center' }, h('p', { class: 't', style: 'font-size:26px;color:#ffd36b' }, v), h('p', { class: 'm' }, l));
   return h('div', { class: 's' },
     h('div', {}, h('p', { class: 't', style: 'font-size:30px' }, S.profile ? S.profile.display : ''),
       h('p', { class: 'm', style: 'margin-top:4px' }, (S.profile && S.profile.is_admin ? 'Salon yöneticisi · ' : '') + '@' + (S.profile ? S.profile.nick : ''))),
     h('div', { style: 'display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px' }, st(S.stats.week_points, 'Bu hafta'), st(S.stats.total_points, 'Genel toplam')),
+    ownPw(),
     h('button', { class: 'b g', type: 'button', onclick: logout }, 'Çıkış yap'));
+}
+function ownPw() {
+  const inp = h('input', { type: 'password', autocomplete: 'new-password', placeholder: 'yeni şifre (en az 6)', 'aria-label': 'Yeni şifre' });
+  return h('div', { class: 'c s', style: 'gap:8px' }, h('b', {}, 'Şifremi değiştir'), inp,
+    h('button', { class: 'b g', type: 'button', style: 'min-height:44px', onclick: async () => {
+      if (inp.value.length < 6) return toast('Şifre en az 6 karakter');
+      const { error } = await sb.auth.updateUser({ password: inp.value });
+      if (error) toast('Hata: ' + error.message); else { toast('Şifren değişti'); inp.value = ''; }
+    } }, 'Şifreyi değiştir'));
 }
 async function logout() {
   await sb.auth.signOut();
