@@ -512,9 +512,13 @@ async function joinRoom(code) {
   const id = await roomRpc('join_room', { p_code: code });
   if (id && id !== true) await openRoom(id);
 }
+function askLeave() {
+  if (!S.leaveAsk) { S.leaveAsk = true; renderMain(); setTimeout(() => { if (S.leaveAsk) { S.leaveAsk = false; renderMain(); } }, 3500); } else leaveRoom();
+}
 async function leaveRoom() {
   const id = S.room && S.room.id;
-  if (id) await sb.rpc('leave_room', { p_room: id });
+  if (id) { const r = await sb.rpc('leave_game', { p_room: id }); if (r.error) await sb.rpc('leave_room', { p_room: id }); }
+  S.leaveAsk = false; S.o1 = null;
   closeRoom();
 }
 async function setCfg(patch) {
@@ -637,7 +641,7 @@ function viewRoom() {
       ? (S.picked != null ? 'Cevabın alındı, diğerleri bekleniyor.' : 'Cevabını seç.')
       : (S.picked === 0 ? 'Doğru!' : S.picked == null ? 'Süre doldu.' : 'Yanlış.');
     return h('div', { class: 's' },
-      h('div', { style: 'display:flex;justify-content:space-between' }, h('span', { class: 'm' }, 'Soru ' + (st.q + 1) + ' / ' + st.qs.length), h('span', { class: 'm' }, row.code)),
+      h('div', { style: 'display:flex;justify-content:space-between' }, h('span', { class: 'm' }, 'Soru ' + (st.q + 1) + ' / ' + st.qs.length), h('button', { type: 'button', class: 'act sm2', onclick: askLeave }, S.leaveAsk ? 'Emin misin? Çık' : 'Çık')),
       ask ? h('div', { style: 'display:flex;align-items:center;gap:10px' },
         h('div', { id: 'tmr', style: 'flex:1;height:10px;background:#151b24;border-radius:6px;overflow:hidden' }, h('div', { style: 'height:100%;background:#c9a24b;width:100%' })),
         h('b', { style: 'min-width:48px;text-align:right' }, st.cfg.t + ' sn')) : null,
