@@ -36,7 +36,7 @@ nav button.on{color:#c9a24b;border-top-color:#c9a24b}
 .gold{background:#2e2410;border-color:#6b5320}
 
 /* ===== okey masasi (tam ekran, cihaza gore olceklenir) ===== */
-.okey{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;background:radial-gradient(ellipse at 50% 0,#17232f 0,#080c11 70%);padding:max(8px,env(safe-area-inset-top)) 8px max(8px,env(safe-area-inset-bottom));color:#e8ecf2;overflow-y:auto}
+.okey{position:fixed;inset:0;height:100dvh;z-index:30;display:flex;flex-direction:column;background:radial-gradient(ellipse at 50% 0,#17232f 0,#080c11 70%);padding:max(8px,env(safe-area-inset-top)) 8px max(8px,env(safe-area-inset-bottom));color:#e8ecf2;overflow-y:auto}
 .okey .in{display:flex;flex-direction:column;gap:6px;flex:1;min-height:0;width:100%;max-width:1240px;margin:0 auto}
 .hud{display:flex;align-items:center;gap:10px;flex:0 0 auto;font-size:12px;color:#9fb0c4}
 .hud .hl{display:flex;flex-direction:column;gap:1px;min-width:0}.hud .hl b{font:700 15px 'Playfair Display',Georgia,serif;color:#e0bf70}
@@ -91,9 +91,9 @@ nav button.on{color:#c9a24b;border-top-color:#c9a24b}
 .tile.grp-ok::after{background:#4fd18c}.tile.grp-bad::after{background:#e0605a}
 .tile .isl{position:absolute;right:2px;bottom:2px;width:7px;height:7px;border-radius:50%;background:#e8751a}
 .tile.ghost{opacity:.95}
-.wood{flex:0 0 auto;padding:10px 10px 12px;border-radius:14px;background:linear-gradient(180deg,#a8743b 0,#7a4e25 18%,#6a4220 60%,#573619 100%);box-shadow:0 8px 16px #000a,inset 0 2px 0 #d0a066,inset 0 -3px 0 #3b2410}
+.wood{flex:0 0 auto;align-self:center;max-width:100%;padding:10px 10px 12px;border-radius:14px;background:linear-gradient(180deg,#a8743b 0,#7a4e25 18%,#6a4220 60%,#573619 100%);box-shadow:0 8px 16px #000a,inset 0 2px 0 #d0a066,inset 0 -3px 0 #3b2410}
 .wood.mine{box-shadow:0 8px 16px #000a,inset 0 2px 0 #d0a066,inset 0 -3px 0 #3b2410,0 0 0 2px #e0bf70aa}
-.shelf{display:grid;grid-template-columns:repeat(13,var(--tw));justify-content:center;gap:2px;padding:14px 6px 9px;margin-bottom:8px;background:linear-gradient(180deg,#2e1b0c,#43290f);border-radius:7px;box-shadow:inset 0 6px 9px #000c,0 1px 0 #c9945a}
+.shelf{display:grid;grid-template-columns:repeat(13,var(--tw));justify-content:start;gap:2px;padding:14px 6px 9px;margin-bottom:8px;background:linear-gradient(180deg,#2e1b0c,#43290f);border-radius:7px;box-shadow:inset 0 6px 9px #000c,0 1px 0 #c9945a}
 .shelf:last-child{margin-bottom:0}
 .slot{width:var(--tw);height:calc(var(--tw)*1.48);border-radius:3px;background:#00000026;position:relative}
 .slot.over{background:#e0bf7055;outline:2px dashed #e0bf70}
@@ -111,6 +111,10 @@ nav button.on{color:#c9a24b;border-top-color:#c9a24b}
 .m3sel{filter:brightness(1.5);z-index:2}.m3hint{animation:m3h .7s infinite alternate}@keyframes m3h{to{filter:brightness(1.7)}}
 .tag{font-size:12px;font-weight:800;padding:4px 10px;border-radius:99px;white-space:nowrap;color:#8f9bb0;border:1px solid #8f9bb0}
 #toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:#e8ecf2;color:#0d1117;font-weight:800;padding:10px 16px;border-radius:12px;max-width:90%;z-index:9;display:none}
+.tot{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:4px 0}
+.chip{background:#1c2633;border:1px solid #2a3341;border-radius:999px;padding:4px 12px;font:600 12px Inter,system-ui,sans-serif;color:#aeb8c8}.chip b{color:#e0bf70;margin-left:3px}.chip.good{border-color:#8fe0b0}.chip.good b{color:#8fe0b0}
+.bar{display:flex;gap:10px;justify-content:center;align-items:flex-end;flex-wrap:wrap}.bar .grp{display:flex;gap:6px;align-items:center;background:linear-gradient(180deg,#6a4220,#4a2d14);border-radius:12px;padding:5px 10px;box-shadow:inset 0 1px 0 #d0a06688}.bar .grp i{font:800 11px Inter,system-ui,sans-serif;color:#f3e0b8;font-style:normal;letter-spacing:.06em}
+.act.rnd{border-radius:50%;width:44px;min-width:44px;padding:0;font-size:11px}
 </style>
 </head>
 <body>
@@ -485,6 +489,8 @@ async function refreshRoom(force) {
   S.room = { id, row: r.data, players: pl };
   const st = r.data.st || {};
   const key = r.data.status + ':' + (st.ver != null ? 'v' + st.ver : (st.q == null ? '' : st.q)) + ':' + (st.phase || '');
+  const tk = st.tn != null ? r.data.id + ':' + st.hand + ':' + st.tn : null;
+  if (tk !== S.turnKey) { S.turnKey = tk; S.turnT = Date.now(); }
   if (key !== S.phaseKey) {
     S.phaseKey = key; S.phaseT = Date.now(); S.lock = null;
     const qk = r.data.status + ':' + (st.q == null ? '' : st.q);
@@ -911,14 +917,14 @@ const O1 = (() => {
     st.pile = ids; st.disc = [[], [], [], []];
     st.opened = [null, null, null, null]; st.table = []; st.pen = [0, 0, 0, 0];
     st.took = null; st.proc = {}; st.noTake = []; st.mid = 0; st.handRes = null; st.phase = 'play';
-    st.cur = { seat: starter, step: 'play', t0: Date.now() };
+    st.tn = (st.tn || 0) + 1; st.cur = { seat: starter, step: 'play', t0: Date.now() };
     st.log = ['El ' + st.hand + ' basladi'];
   }
   function newGame(cfg, seats, seed) {
     const st = { game: 'okey101', cfg, seats, ver: 0, hand: 1, totals: [0, 0, 0, 0], hist: [], seed };
     startHand(st, seed + 1); return st;
   }
-  const nextTurn = (st, seat) => { st.cur = { seat: (seat + 1) % 4, step: 'draw', t0: Date.now() }; st.took = null; st.proc = {}; };
+  const nextTurn = (st, seat) => { st.tn = (st.tn || 0) + 1; st.cur = { seat: (seat + 1) % 4, step: 'draw', t0: Date.now() }; st.took = null; st.proc = {}; };
 
   /* ---- hamleler: hepsi st'yi degistirir, mesaj dondurur ---- */
   function drawPile(st, seat) {
@@ -1075,6 +1081,16 @@ const O1 = (() => {
     }
   }
   // Bir tam tur oynar (cekme + acma + isleme + atma)
+  // sure doldu: desteden cek, isler/okey olmayan rastgele tas at
+  function autoTurn(st) {
+    const seat = st.cur.seat;
+    if (st.cur.step === 'draw') { const m = drawPile(st, seat); if (m || st.phase !== 'play') return; }
+    const hand = st.rack[seat], ok = st.ok;
+    let c = hand.filter((id) => !jk(id, ok) && !(st.table.length && isIsler(st, id)));
+    if (!c.length) c = hand.filter((id) => !jk(id, ok));
+    if (!c.length) c = hand.slice();
+    discard(st, seat, c[Math.floor(Math.random() * c.length)]);
+  }
   function botTurn(st) {
     const seat = st.cur.seat, ok = st.ok;
     if (st.cur.step === 'draw') {
@@ -1102,7 +1118,7 @@ const O1 = (() => {
     for (let q = 0; q < 4; q++) { const tot = st.cfg.team ? st.totals[q] + st.totals[(q + 2) % 4] : st.totals[q]; out.push(100000 - tot); }
     return out;
   }
-  return { tl, jk, rep, nOf, clone, group, pair, canAdd, isIsler, thrSeries, thrPairs, startHand, newGame, nextHand, drawPile, drawDisc, open, process, discard, endHand, remVal, botTurn, pickDiscard, teamTotals, finalScores, nm };
+  return { tl, jk, rep, nOf, clone, group, pair, canAdd, isIsler, thrSeries, thrPairs, startHand, newGame, nextHand, drawPile, drawDisc, open, process, discard, endHand, remVal, botTurn, autoTurn, pickDiscard, teamTotals, finalScores, nm };
 })();
 
 
@@ -1182,7 +1198,7 @@ function evalRun(ids, ok) {
 }
 /* gruplari bosluklarla istakaya yerlestirir */
 function layoutSlots(G, groups, rest) {
-  const attempt = (gapRest) => {
+  const attemptWith = (groups, rest) => {
     const slots = new Array(NSLOT).fill(null); let p = 0;
     for (const g of groups) {
       if (p % PERROW + g.length > PERROW) p = (Math.floor(p / PERROW) + 1) * PERROW;
@@ -1190,11 +1206,14 @@ function layoutSlots(G, groups, rest) {
       g.forEach((id) => { slots[p++] = id; });
       p++;
     }
-    if (gapRest && rest.length && p % PERROW !== 0 && p < NSLOT) { /* bir bosluk zaten var */ }
     for (const id of rest) { if (p >= NSLOT) return null; if (slots[p] != null) return null; slots[p++] = id; }
     return slots;
   };
-  let s = attempt(true);
+  let s = null;
+  for (let k = groups.length; k >= 0 && !s; k--) {
+    const gs = groups.slice(0, k), rs = [...groups.slice(k).flat(), ...rest];
+    s = attemptWith(gs, rs);
+  }
   if (!s) { const flat = [...groups.flat(), ...rest]; s = new Array(NSLOT).fill(null); flat.forEach((id, k) => { s[k] = id; }); }
   G.slots = s; G.sel = [];
 }
@@ -1205,8 +1224,11 @@ function autoArrange(kind) {
     const groups = r.melds.map((m) => m.map((t) => t.id));
     groups.sort((a, b) => (O1.group(b, ok) ? O1.group(b, ok).value : 0) - (O1.group(a, ok) ? O1.group(a, ok).value : 0));
     const key = (i) => { const q = O1.rep(i, ok); return q.n * 10 + q.c; };
-    const rest = r.rest.map((t) => t.id).sort((a, b) => key(a) - key(b));
-    layoutSlots(G, groups, rest);
+    const byC = {}, jok = [];
+    r.rest.forEach((t) => { if (O1.jk(t.id, ok)) { jok.push(t.id); return; } const q = O1.rep(t.id, ok); (byC[q.c] = byC[q.c] || []).push(t.id); });
+    Object.keys(byC).sort((a, b) => byC[b].length - byC[a].length).forEach((c) => groups.push(byC[c].sort((a, b) => key(a) - key(b))));
+    if (jok.length) groups.push(jok);
+    layoutSlots(G, groups, []);
   } else {
     const map = new Map(), jokers = [];
     ids.forEach((i) => { if (O1.jk(i, ok)) { jokers.push(i); return; } const q = O1.rep(i, ok), k = q.c * 20 + q.n; if (!map.has(k)) map.set(k, []); map.get(k).push(i); });
@@ -1289,7 +1311,7 @@ function viewOkey101() {
     h('div', { class: 'hl' }, h('b', {}, '101 Okey'), h('span', {}, 'El ' + st.hand + '/' + cfg.hands + ' · ' + (kolay ? 'Kolay' : 'Zor') + (cfg.team ? ' · Eşli' : '') + (cfg.kat ? ' · Katlamalı' : ''))),
     h('div', { class: 'score' }, [0, 1, 2, 3].map((q) => h('span', { class: q === me ? 'me' : '' }, st.seats[q].name.slice(0, 8) + ' ', h('b', {}, st.totals[q])))),
     quitBtn);
-  const timer = st.phase === 'play' ? h('div', { class: 'tmr' }, h('div', { id: 'tmr2' }, h('div', {})), h('b', {}, myTurn ? 'Sıra sende' : st.seats[st.cur.seat].name + ' oynuyor')) : null;
+  const timer = st.phase === 'play' ? h('div', { class: 'tmr' }, h('div', { id: 'tmr2' }, h('div', { style: 'width:' + Math.round(Math.max(0, 1 - (Date.now() - (S.turnT || S.phaseT)) / 1000 / cfg.t) * 100) + '%' })), h('b', {}, myTurn ? 'Sıra sende' : st.seats[st.cur.seat].name + ' oynuyor')) : null;
 
   /* koltuklar */
   const pile = (q, takeable) => {
@@ -1356,6 +1378,14 @@ function viewOkey101() {
   rack.addEventListener('pointerdown', rackDown);
 
   const decl = h('input', { type: 'number', inputmode: 'numeric', placeholder: 'toplam', 'aria-label': 'Açılış toplamı', value: G.decl, style: 'width:96px;min-height:44px;padding:0 10px', oninput: (e) => { G.decl = e.target.value; } });
+  const allRuns = runs.map((ids, i) => info[i]).filter(Boolean);
+  const handTotal = allRuns.reduce((a, g) => a + (g.kind === 'seri' ? g.value : 0), 0), handPairs = allRuns.filter((g) => g.kind === 'cift').length;
+  const thrS = O1.thrSeries(st, me), thrP = O1.thrPairs(st, me);
+  const totBar = kolay ? h('div', { class: 'tot' },
+    h('span', { class: 'chip' }, 'Gereken ', h('b', {}, opened ? 'açıldı' : thrS)),
+    h('span', { class: 'chip ' + (handTotal >= thrS ? 'good' : '') }, 'Elindeki per toplamı ', h('b', {}, handTotal)),
+    handPairs ? h('span', { class: 'chip ' + (handPairs >= thrP ? 'good' : '') }, 'Çift ', h('b', {}, handPairs + '/' + thrP)) : null,
+    h('span', { class: 'chip' }, 'Deste ', h('b', {}, st.pile.length))) : h('div', { class: 'tot' }, h('span', { class: 'chip' }, 'Deste ', h('b', {}, st.pile.length)));
   const live = canOpen && kolay ? h('div', { class: 'live' },
     h('span', {}, groups.length ? (allPairs ? groups.length + ' çift' : groups.length + ' per') : 'Perlerini yan yana diz'),
     h('b', { style: 'margin-left:auto;color:' + ((allPairs ? groups.length : stTotal) >= thr ? '#8fe0b0' : '#e0bf70') }, (allPairs ? groups.length + ' / ' + thr + ' çift' : stTotal + ' / ' + thr))) : null;
@@ -1376,15 +1406,19 @@ function viewOkey101() {
           st.seats.map((sd, q) => h('tr', { class: q === me ? 'me' : '' }, h('td', {}, sd.name + (cfg.team ? ' (' + (q % 2 ? 'B' : 'A') + ')' : '')), h('td', {}, (hr.res[q] > 0 ? '+' : '') + hr.res[q]), h('td', {}, h('b', {}, st.totals[q]))))),
         h('p', { class: 'sm', style: 'margin-top:10px' }, st.phase === 'gameEnd' ? 'Puanlar dağıtılıyor...' : 'Sonraki el birazdan başlıyor. Düşük puan kazanır.'))));
   }
-  return h('div', { class: 'okey', style: '--tw:' + sz.tw + 'px;--mw:' + sz.mw + 'px' }, h('div', { class: 'in' }, hud, timer, felt, h('div', { class: 'hintline' }, hint), live, rack,
-    h('div', { class: 'bar' }, openBtn, needDecl && canOpen ? decl : null, discBtn,
-      h('button', { type: 'button', class: 'act', onclick: () => autoArrange('seri') }, 'Seri diz'),
-      h('button', { type: 'button', class: 'act', onclick: () => autoArrange('cift') }, 'Çift diz'))));
+  return h('div', { class: 'okey', style: '--tw:' + sz.tw + 'px;--mw:' + sz.mw + 'px' }, h('div', { class: 'in' }, hud, timer, felt, h('div', { class: 'hintline' }, hint), live, totBar, rack,
+    h('div', { class: 'bar' },
+      h('div', { class: 'grp' }, h('i', {}, 'DİZ'),
+        h('button', { type: 'button', class: 'act rnd', title: 'Seri diz', onclick: () => autoArrange('seri') }, '1 2 3'),
+        h('button', { type: 'button', class: 'act rnd', title: 'Çift diz', onclick: () => autoArrange('cift') }, '1 1')),
+      h('div', { class: 'grp' }, h('i', {}, 'AÇ'), openBtn || h('button', { type: 'button', class: 'act', disabled: true }, opened ? 'Açıldın' : 'Aç'), needDecl && canOpen ? decl : null),
+      h('div', { class: 'grp' }, h('i', {}, 'İŞLE'), h('span', { class: 'sm' }, opened ? 'Taşı seç, pere dokun' : 'Önce aç')),
+      h('div', { class: 'grp' }, discBtn))));
 }
 function tick101() {
   const R = S.room, el = document.getElementById('tmr2');
   if (!R || !R.row || !el || R.row.st.phase !== 'play') return;
-  const T = R.row.st.cfg.t, left = Math.max(0, T - (Date.now() - S.phaseT) / 1000);
+  const T = R.row.st.cfg.t, left = Math.max(0, T - (Date.now() - (S.turnT || S.phaseT)) / 1000);
   el.firstChild.style.width = Math.round((left / T) * 100) + '%';
 }
 function seats101(players, cfg) {
@@ -1412,7 +1446,7 @@ async function host101() {
   if (st.phase === 'play') {
     const sd = st.seats[st.cur.seat];
     if (sd.bot) { if (el > 1300) move((s) => O1.botTurn(s)); }
-    else if (el > (st.cfg.t + 2) * 1000) move((s) => { s.log.push(sd.name + ' süre doldu, hamle otomatik'); O1.botTurn(s); });
+    else if (Date.now() - S.turnT > (st.cfg.t + 1) * 1000) move((s) => { s.log.push(sd.name + ' süre doldu: otomatik taş çekti ve attı'); O1.autoTurn(s); });
   } else if (st.phase === 'handEnd') {
     if (el > 10000) move((s) => O1.nextHand(s, Math.floor(Math.random() * 1e9)));
   } else if (st.phase === 'gameEnd') {
